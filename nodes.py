@@ -13,7 +13,7 @@ def _norm(s):
     return str(s).replace("\\", "/").strip().lower()
 
 
-def resolve_lora(name):
+def resolve_lora(name, _retry=True):
     """Find a lora in the loras folders even if the workflow was made on another OS
     (backslashes vs slashes) or with a different subfolder layout (unique filename match)."""
     if not name or name == "None":
@@ -25,7 +25,12 @@ def resolve_lora(name):
             return l
     base = n.rsplit("/", 1)[-1]
     matches = [l for l in names if _norm(l).rsplit("/", 1)[-1] == base]
-    return matches[0] if len(matches) == 1 else None
+    if len(matches) == 1:
+        return matches[0]
+    if _retry:  # maybe the file was added after ComfyUI cached the list: rescan once
+        getattr(folder_paths, "filename_list_cache", {}).pop("loras", None)
+        return resolve_lora(name, _retry=False)
+    return None
 
 
 def _load(rel):
