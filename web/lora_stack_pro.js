@@ -165,6 +165,7 @@ function openPicker(anchor, current, onPick) {
     }
   });
   fill();
+  refreshLoras().then(() => { if (currentPop === pop) fill(); }); // pick up newly added files
   document.body.append(pop);
   currentPop = pop;
   setTimeout(() => document.addEventListener("mousedown", onOutside, true), 0);
@@ -398,6 +399,11 @@ function setupNode(node) {
     refreshLoras().then(() => render(true));
     return r;
   };
+
+  const onFocus = () => refreshLoras().then(() => render());
+  window.addEventListener("focus", onFocus);
+  const origRemoved = node.onRemoved;
+  node.onRemoved = function () { window.removeEventListener("focus", onFocus); return origRemoved?.apply(this, arguments); };
 
   node.size[0] = Math.max(node.size[0] || 0, 480);
   sync();
