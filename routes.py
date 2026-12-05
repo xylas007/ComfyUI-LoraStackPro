@@ -21,6 +21,8 @@ _lock = threading.Lock()
 # ---------------------------------------------------------------- lora list
 @routes.get("/lora_stack/loras")
 async def list_loras(request):
+    # drop ComfyUI's cached file list so newly added files are picked up
+    getattr(folder_paths, "filename_list_cache", {}).pop("loras", None)
     return web.json_response(folder_paths.get_filename_list("loras"))
 
 
